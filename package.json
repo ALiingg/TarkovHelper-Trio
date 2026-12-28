@@ -1,0 +1,6 @@
+{
+  "name": "tarkov-helper-trio",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test tests/modes.test.mjs" }
+}

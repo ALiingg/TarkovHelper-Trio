@@ -1,0 +1,40 @@
+# Build / editor output
+[Bb]in/
+[Oo]bj/
+artifacts/
+publish/
+.vs/
+.idea/
+*.user
+*.suo
+*.tmp
+node_modules/
+__pycache__/
+Thumbs.db
+.DS_Store
+
+# Local game and helper data
+cache/
+WebView2/
+Logs/
+Screenshots/
+originals/
+*.log
+*.prev
+*.bad
+mode.txt
+state.json
+regular.json
+pve.json
+pvp-season.json
+
+# Local secrets and binary dependencies
+.env*
+*.key
+*.pfx
+*.pem
+*.dll
+*.exe
+*.pdb
+*.zip
+*.nupkg
