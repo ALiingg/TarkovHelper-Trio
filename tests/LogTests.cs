@@ -36,3 +36,5 @@ finally
 {
     root.Delete(recursive: true);
 }
+
+if (args.Length == 1) await UpdateTests.RunAsync(args[0]);

@@ -34,6 +34,7 @@ internal sealed class MainWindow : Window
 
     private GuideWindow? _guide;
 
+    private readonly AppUpdates _updates;
     private bool _uiReady;
     private bool _readOnly;
     private string _view = "map";
@@ -56,6 +57,7 @@ internal sealed class MainWindow : Window
 
     public MainWindow()
     {
+        _updates = new AppUpdates(status => Post("updateStatus", status));
         base.Title = "塔科夫助手 · 三模式";
         base.Width = 1440.0;
         base.Height = 900.0;
@@ -76,6 +78,7 @@ internal sealed class MainWindow : Window
         base.Closed += delegate
         {
             _watcher.Dispose();
+            _updates.OnClosed();
             _guide?.Close();
         };
         _watcher.RaidStarted += delegate (RaidInfo raid)
@@ -239,6 +242,9 @@ internal sealed class MainWindow : Window
 
         switch (action)
         {
+            case "checkUpdate":
+                _ = _updates.CheckAsync();
+                break;
             case "selectProfile":
                 SwitchProfile(message);
                 break;
@@ -309,6 +315,7 @@ internal sealed class MainWindow : Window
             generation = _generation,
             view = _view,
             readOnly = _readOnly,
+            update = _updates.Status,
             logs = _watcher.LogsDir,
             shots = _watcher.ScreenshotsDir,
             raid = _watcher.LastRaid,
@@ -328,6 +335,7 @@ internal sealed class MainWindow : Window
             _web.CoreWebView2.PostWebMessageAsJson(item);
         }
         _queued.Clear();
+        if (_generation == 1) _ = _updates.CheckAsync();
     }
 
     private void Post(string type, object data)

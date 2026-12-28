@@ -13,6 +13,8 @@ internal static class Program
     [STAThread]
     private static int Main()
     {
+        // Installer hooks must run before WPF, single-instance checks and profile access.
+        Velopack.VelopackApp.Build().SetAutoApplyOnStartup(false).Run();
         using var instance = new Mutex(true, MutexName, out bool first);
         if (!first)
         {

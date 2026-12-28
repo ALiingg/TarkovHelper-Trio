@@ -8,6 +8,16 @@ Windows 桌面助手。在同一个窗口切换地图、任务和物品清单，
 | PVP 常驻 | `regular` | `regular.json` |
 | PVPS 第二赛季 | `pvp-season` | `pvp-season.json` |
 
+## 安装与自动更新
+
+[下载 Windows x64 安装程序](https://github.com/ALiingg/TarkovHelper-Trio/releases/latest/download/ALiingg.TarkovHelper.Trio-win-Setup.exe) · [查看版本说明](https://github.com/ALiingg/TarkovHelper-Trio/releases/latest)
+
+1. 首次升级旧版时先正常退出，再运行安装程序。以后从 **Tarkov Helper Trio** 快捷方式打开。旧版 3.0 的程序本身不支持自动更新。
+2. 安装版每次启动都会在后台检查 GitHub 最新正式版。可在 **设置 → 软件更新** 查看状态或手动重试。无需 GitHub 登录。更新检查与地图刷新互相独立。
+3. 新版本通过校验后，正常退出助手就会自动安装，下次打开生效。无须在游戏中途重启。网络异常时仍可使用已有版本。
+
+安装包由项目维护者发布，未使用 Windows 代码签名证书。请核对仓库地址和版本页面中的 SHA-256。更新器检查包名、版本、文件大小和 SHA-256，信任本仓库通过 HTTPS 发布的更新清单。存档和设置位于程序目录之外，三种模式独立保存。
+
 ## 从源码启动
 
 使用 Windows、.NET 10 SDK 和 Microsoft Edge WebView2 Runtime。执行完整检查还需要 Node.js 22 或更新版本。首次还原依赖和加载地图数据需要联网，无需旧版助手、游戏存档或 `npm install`。
@@ -30,6 +40,18 @@ dotnet run --project src/TarkovHelper.csproj -c Release --no-restore
 脚本按锁文件还原 NuGet 依赖，构建桌面程序，运行日志和前端测试，检查 JavaScript 语法并验证发布目录。它不会启动桌面程序。测试用临时生成的日志和模拟接口，不需要正在运行的游戏。
 
 入口为 `artifacts\app\TarkovHelper.Trio.exe`。请保留整个 `app` 目录，包含 `web`、`runtimes` 和依赖库。运行机器需安装 .NET 10 桌面运行时和 WebView2 Runtime。
+
+## 维护者打包
+
+修改 `src/TarkovHelper.csproj` 中的三段式 `Version`，在干净的 Windows 工作目录中运行 `./scripts/package.ps1`。脚本使用仓库固定版本的 Velopack，运行构建、日志、模式和更新测试后，将文件写入 `artifacts/releases/<版本>/`。同版本目录存在时会停止，避免误覆盖。
+
+正式发布时，使用对应提交创建 `v<版本>` 的 GitHub Release，将以下三份文件作为同一份正式版的附件上传，确认齐全后再设为 Latest。不要只上传安装程序。单独推送代码不会触发客户端升级。
+
+- `ALiingg.TarkovHelper.Trio-win-Setup.exe` 供首次安装
+- `releases.win.json` 为更新清单
+- `ALiingg.TarkovHelper.Trio-<版本>-full.nupkg` 为完整更新包
+
+发布后可运行 `dotnet run --project tests/Trio.Tests.csproj -c Release -- --live`，通过临时缓存验证在线版本判断与下载，不会启动安装器。派生仓库需先更换 `AppUpdates.cs` 中的更新地址和包标识，并同步更改打包脚本。
 
 ## 切换模式与同步
 

@@ -7,6 +7,16 @@ export class SettingsView {
   constructor() {
     this.paths = { logs: null, shots: null };
     this.dataDir = '';
+    this.update = { phase: 'unpacked', text: '请安装正式版以启用自动更新。' };
+    bridge.on('init', (d) => {
+      this.version = d.version;
+      this.update = d.update ?? this.update;
+      this.refreshUpdate();
+    });
+    bridge.on('updateStatus', (status) => {
+      this.update = status;
+      this.refreshUpdate();
+    });
     on('paths', (p) => {
       this.paths = p;
       this.render();
@@ -19,6 +29,14 @@ export class SettingsView {
       this.render();
     });
     on('dataReady', () => this.render());
+  }
+
+  refreshUpdate() {
+    const button = $('#check-update');
+    if (!button) return;
+    $('#update-status').textContent = this.update.text;
+    button.disabled = !['current', 'error', 'idle'].includes(this.update.phase);
+    button.textContent = this.update.phase === 'error' ? '重新检查' : '检查更新';
   }
 
   render() {
@@ -53,6 +71,18 @@ export class SettingsView {
       <div class="settings-head">
         <h2>设置</h2>
         <p>所有功能均基于本地游戏日志与截图文件名，不读取游戏内存、不修改游戏文件。</p>
+      </div>
+
+      <div class="set-card">
+        <div class="set-card-head">软件更新</div>
+        <div class="set-row">
+          <div class="set-info">
+            <div class="set-title">塔科夫助手 · 三模式 ${this.version ? 'v' + esc(this.version) : ''}</div>
+            <div class="set-note" id="update-status" role="status"></div>
+          </div>
+          <div class="set-actions"><button class="btn sm" id="check-update">检查更新</button></div>
+        </div>
+        <div class="set-foot-note">启动时自动检查并下载正式版，退出后安装。三种模式共用一个版本，存档分别保留。</div>
       </div>
 
       <div class="set-card">
@@ -164,6 +194,8 @@ export class SettingsView {
       emit('progress', null);
       toast('已清空');
     });
+    this.refreshUpdate();
+    $('#check-update').addEventListener('click', () => bridge.send('checkUpdate'));
     $('#refresh-data').addEventListener('click', () => emit('reloadData', true));
   }
 }
